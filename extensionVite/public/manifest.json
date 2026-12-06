@@ -1,25 +1,15 @@
 {
-    "manifest_version": 3,
-    "version": "1.0.0",
-    "name": "BlindersV",
-    "permissions": [
-        "scripting",
-        "storage"
-    ],
-    "host_permissions": [
-        "http://*/*",
-        "https://*/*"
-    ],
-    "icons": {
-        "32": "icon32.png"
-    },
-    "content_scripts": [
-  {
-    "matches": ["<all_urls>"],
+  "manifest_version": 3,
+  "version": "1.0.1",
+  "name": "Blinders",
+  "description": "Keep YouTube aligned with your current focus session.",
+  "permissions": ["storage", "alarms"],
+  "icons": {"32": "icon32.png"},
+  "action": {"default_popup": "index.html"},
+  "background": {"service_worker": "background.js", "type": "module"},
+  "content_scripts": [{
+    "matches": ["https://www.youtube.com/*", "https://youtube.com/*"],
     "js": ["content.js"],
     "run_at": "document_idle"
-  }
-],
- "action": {"default_popup":"index.html"},
-   "background": { "service_worker": "background.js", "type": "module" }
+  }]
 }

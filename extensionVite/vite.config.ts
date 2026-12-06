@@ -9,7 +9,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        background: resolve(__dirname, "src/background.ts"),
+        background: resolve(__dirname, "src/focus-worker.ts"),
         content: resolve(__dirname, "src/content.ts"),
         popup: resolve(__dirname, "index.html"),
       },
