@@ -1,0 +1,62 @@
+.blinders-covered-card {
+  position: relative;
+}
+
+.blinders-covered-card:has(> .blinders-card-cover:not(.blinders-card-cover--blur)) > :not(.blinders-card-cover) {
+  visibility: hidden !important;
+}
+
+.blinders-covered-card:has(> .blinders-card-cover--blur) {
+  overflow: clip;
+}
+
+.blinders-covered-card:has(> .blinders-card-cover--blur) > :not(.blinders-card-cover) {
+  filter: blur(10px);
+  interactivity: inert;
+}
+
+@supports not (interactivity: inert) {
+  .blinders-covered-card:has(> .blinders-card-cover--blur) > :not(.blinders-card-cover) {
+    visibility: hidden !important;
+  }
+}
+
+.blinders-card-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #000;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  font: 600 14px/1.4 system-ui, sans-serif;
+}
+
+.blinders-card-cover button {
+  padding: 6px 12px;
+  border: 1px solid #000;
+  border-radius: 6px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.blinders-card-cover--blur {
+  border: 0;
+  background: rgb(0 0 0 / 20%);
+  color: #fff;
+  text-shadow: 0 1px 3px #000, 0 0 5px #000;
+}
+
+.blinders-card-cover button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}

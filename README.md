@@ -26,7 +26,13 @@ After editing, build again, click **Reload** on the extension card and refresh t
 4. Select **Continue this once**, then press Play if needed. Navigate to Shorts. The wall should appear again. **Return to YouTube home** should take you to the homepage without another intervention.
 5. Open another Short, then **End session** in the popup. The wall should disappear. Another Short should leave the total unchanged. For an expiry check, repeat with a one-minute session and let it finish.
 
-Explicit keywords match whole words or phrases, case-insensitively. If left blank, Blinders uses meaningful words from the objective. Missing or unconfirmed metadata leaves the video available. The initial policy covers desktop watch pages and Shorts. Home, search, embeds and mobile layouts are outside the pilot.
+Explicit keywords match whole words or phrases, case-insensitively. If left blank, Blinders uses meaningful words from the objective. Missing or unconfirmed metadata leaves the video available.
+
+During a session, open the desktop YouTube homepage. Blinders covers individual video and Shorts recommendations with readable titles that miss your focus terms. **Reveal** uncovers a recommendation for that homepage visit. Search remains available. Covers disappear when you leave the homepage or the session ends, and they do not add to the popup's watch-page intervention count.
+
+On a desktop watch page, Blinders blurs suggestions in the recommendations list using the same focus terms. **Reveal** clears the blur until you navigate to another video or leave the page. The blur clears when the session ends.
+
+To check the homepage prototype, confirm that Chrome shows Blinders **1.0.2** and that the popup shows an active timer. Use a YouTube profile whose homepage already displays recommendations. If YouTube shows “Try searching to get started,” the feed has no cards to cover.
 
 ## Data and permissions
 

@@ -1,6 +1,7 @@
 import { classify } from './classifier'
 import type { Reason, VideoContext } from './classifier'
 import type { FocusSession } from './shared/focus'
+import { updateRecommendations } from './recommendations'
 
 let session: FocusSession | undefined
 let visit = ''
@@ -32,10 +33,12 @@ function showWall(active: FocusSession, reason: Reason): void {
     host.dataset.blindersIntervention = ''
     const shadow = host.attachShadow({ mode: 'closed' })
     shadow.innerHTML = `<style>
-      dialog {border:0;border-radius:16px;padding:32px;width:min(380px,75vw);background:#f6f7ef;color:#193e35;font:16px/1.5 system-ui}
-      dialog::backdrop {background:#152923f5} h2 {line-height:1.2;overflow-wrap:anywhere} small {font-weight:650}
-      button {display:block;width:100%;padding:11px;border:0;border-radius:7px;font:inherit;cursor:pointer}
-      button:first-of-type {background:#215346;color:white;margin-bottom:8px}
+      dialog {color-scheme:light;border:0;border-radius:16px;padding:32px;width:min(380px,75vw);background:#fff;color:#000;font:16px/1.5 system-ui}
+      dialog::backdrop {background:#000e}
+      h2 {line-height:1.2;overflow-wrap:anywhere} small {font-weight:650}
+      button {display:block;width:100%;padding:11px;border:1px solid #000;border-radius:7px;background:#fff;color:#000;font:inherit;cursor:pointer}
+      button:first-of-type {background:#000;color:#fff;margin-bottom:8px}
+      button:focus-visible {outline:2px solid #000;outline-offset:3px}
     </style><dialog aria-labelledby="objective"><small>Blinders · Your objective</small><h2 id="objective"></h2><p></p>
     <button>Return to YouTube home</button><button>Continue this once</button></dialog>`
     const dialog = shadow.querySelector('dialog')!
@@ -56,8 +59,13 @@ function showWall(active: FocusSession, reason: Reason): void {
 }
 
 function evaluate(): void {
-  if (!session || session.endsAt <= Date.now()) { closeWall(); return }
+  if (!session || session.endsAt <= Date.now()) {
+    updateRecommendations()
+    closeWall()
+    return
+  }
   const url = new URL(location.href)
+  updateRecommendations(session, url)
   const next = JSON.stringify([session.id, url.pathname, url.searchParams.get('v')])
   if (visit !== next) { visit = next; dismissed = false; recorded = false; closeWall() }
   if (dismissed) return
