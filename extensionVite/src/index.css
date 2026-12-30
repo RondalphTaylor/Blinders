@@ -7,10 +7,23 @@ header { font-weight: 750; padding-bottom: 13px; border-bottom: 1px solid #d4d4d
 header span, small, footer { font-size: 12px; color: #555; font-weight: 400 }
 h1 { font-size: 25px; line-height: 1.17; letter-spacing: -.03em; overflow-wrap: anywhere }
 label { display: block; font-size: 13px; font-weight: 650; margin-top: 14px }
-input, button { width: 100%; padding: 10px; font: inherit; border-radius: 7px }
-input { margin: 4px 0; color: inherit; border: 1px solid #757575; background: #fff }
+input, button, select { width: 100%; padding: 10px; font: inherit; border-radius: 7px }
+input, select { margin: 4px 0; color: inherit; border: 1px solid #757575; background: #fff }
 button { margin-top: 14px; background: #000; color: #fff; border: 1px solid #000; cursor: pointer }
-input:focus-visible, button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid #000; outline-offset: 3px }
 button:disabled { opacity: .6 }
 .clock { font-size: 37px; font-variant-numeric: tabular-nums; margin: 12px 0 }
+.keyword-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0 }
+.keyword-chips li { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; padding-left: 9px; border-radius: 16px; background: #eee; font-size: 13px }
+.keyword-chips span { overflow-wrap: anywhere }
+.keyword-chips button { flex: none; width: 26px; min-height: 26px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #444; font-size: 17px }
+.keyword-chips button:hover { background: #ddd }
+.keyword-entry { display: flex; align-items: center; gap: 6px; margin-top: 4px }
+.keyword-entry input { min-width: 0 }
+.keyword-entry button { width: auto; margin: 0; padding-inline: 12px; background: #fff; color: #000 }
+.focus-actions { display: flex; gap: 8px; margin-top: 8px }
+.focus-actions button { margin: 0; min-width: 0 }
+.focus-actions .secondary { background: #fff; color: #111; border-color: #aaa }
+.focus-actions .secondary:hover:not(:disabled) { background: #f2f2f2 }
+.notice { margin: 10px 0 0; color: #555; font-size: 13px }
 footer { margin-top: 19px }

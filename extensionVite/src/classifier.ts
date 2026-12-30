@@ -4,14 +4,37 @@ import type { FocusSession } from './shared/focus'
 export interface VideoContext { url: URL; title: string; metadataId: string | null }
 export type Reason = 'shorts' | 'unrelated'
 const stop = new Set('a an the in of to for on at and or i my learn learning study studying review watch video videos about understand finish prepare work with how introduction tutorial'.split(' '))
-function words(text: string): string[] {
+export function words(text: string): string[] {
   return text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}+#]+/gu) ?? []
 }
+export function focusTerms(session: FocusSession): string[] {
+  if (session.keywords.length) return session.keywords
+  return words(session.objective).filter(word => !stop.has(word))
+}
+
+// With no generated rules, a single broad word is weak evidence for a specific goal.
+export function createFallbackMatcher(session: FocusSession) {
+  const terms = new Set(focusTerms(session))
+  if (session.keywords.length || terms.size < 2) {
+    const matches = createPhraseMatcher([...terms])
+    return (title: string, description: string) => matches(title) || matches(description)
+  }
+  return (title: string, description: string) => {
+    const found = new Set(words(title + ' ' + description).filter(word => terms.has(word)))
+    return found.size >= 2
+  }
+}
+
+export function createPhraseMatcher(terms: string[]): (text: string) => boolean {
+  const phrases = [...new Set(terms.map(term => words(term).join(' ')).filter(Boolean))]
+    .map(phrase => ' ' + phrase + ' ')
+  return text => {
+    const normalized = ' ' + words(text).join(' ') + ' '
+    return !phrases.length || phrases.some(phrase => normalized.includes(phrase))
+  }
+}
 export function isUnrelatedTitle(title: string, session: FocusSession): boolean {
-  const terms = session.keywords.length ? session.keywords : words(session.objective).filter(word => !stop.has(word))
-  const normalized = ' ' + words(title).join(' ') + ' '
-  const phrases = terms.map(term => words(term).join(' ')).filter(Boolean)
-  return phrases.length > 0 && !phrases.some(term => normalized.includes(' ' + term + ' '))
+  return !createPhraseMatcher(focusTerms(session))(title)
 }
 export function classify(page: VideoContext, session: FocusSession, now: number): Reason | null {
   const { url, title, metadataId } = page

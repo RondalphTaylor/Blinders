@@ -1,7 +1,8 @@
 import { classify } from './classifier'
 import type { Reason, VideoContext } from './classifier'
-import type { FocusSession } from './shared/focus'
-import { updateRecommendations } from './recommendations'
+import type { FocusCommand, FocusReply, FocusSession } from './shared/focus'
+import { scheduleScan, updateRecommendations, videoDestination } from './recommendations'
+import { prepareRelevance, usesGemini } from './relevance'
 
 let session: FocusSession | undefined
 let visit = ''
@@ -9,6 +10,7 @@ let dismissed = false
 let recorded = false
 let host: HTMLElement | undefined
 let timer: number | undefined
+let pendingReveal: Promise<FocusReply> | undefined
 
 function context(url: URL): VideoContext {
   const id = url.searchParams.get('v')
@@ -43,7 +45,8 @@ function showWall(active: FocusSession, reason: Reason): void {
     <button>Return to YouTube home</button><button>Continue this once</button></dialog>`
     const dialog = shadow.querySelector('dialog')!
     dialog.querySelector('h2')!.textContent = active.objective
-    dialog.querySelector('p')!.textContent = reason === 'shorts' ? 'Shorts are paused during this session.' : 'This video title does not match your focus terms.'
+    dialog.querySelector('p')!.textContent = reason === 'shorts' ? 'Shorts are paused during this session.'
+      : 'This video title does not match your focus terms.'
     dialog.oncancel = event => event.preventDefault()
     const [leave, override] = dialog.querySelectorAll('button')
     leave.onclick = () => location.replace('/')
@@ -60,6 +63,8 @@ function showWall(active: FocusSession, reason: Reason): void {
 
 function evaluate(): void {
   if (!session || session.endsAt <= Date.now()) {
+    prepareRelevance(undefined, scheduleScan)
+    pendingReveal = undefined
     updateRecommendations()
     closeWall()
     return
@@ -67,8 +72,27 @@ function evaluate(): void {
   const url = new URL(location.href)
   updateRecommendations(session, url)
   const next = JSON.stringify([session.id, url.pathname, url.searchParams.get('v')])
-  if (visit !== next) { visit = next; dismissed = false; recorded = false; closeWall() }
-  if (dismissed) return
+  if (visit !== next) {
+    visit = next
+    dismissed = false
+    recorded = false
+    pendingReveal = undefined
+    closeWall()
+    const destination = videoDestination(url)
+    if (destination && !(usesGemini && url.pathname === '/watch')) {
+      const message: FocusCommand = { type: 'consume-reveal', id: session.id, destination }
+      const check: Promise<FocusReply> = chrome.runtime.sendMessage(message)
+      pendingReveal = check
+      void check.then(result => {
+        if (pendingReveal === check && result.ok && result.allowed) dismissed = true
+      }).catch(() => {}).finally(() => {
+        if (pendingReveal !== check) return
+        pendingReveal = undefined
+        evaluate()
+      })
+    }
+  }
+  if (dismissed || pendingReveal || (usesGemini && url.pathname === '/watch')) return
   const page = url.pathname === '/watch' ? context(url) : { url, title: '', metadataId: null }
   const reason = classify(page, session, Date.now())
   if (reason) showWall(session, reason)
@@ -77,6 +101,7 @@ function evaluate(): void {
 
 function activate(value?: FocusSession): void {
   session = value
+  prepareRelevance(value, scheduleScan)
   window.clearInterval(timer)
   if (session && session.endsAt > Date.now()) timer = window.setInterval(evaluate, 750)
   evaluate()
@@ -88,6 +113,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 void chrome.storage.local.get('session').then(data => { if (!updated) activate(data.session) })
 document.addEventListener('yt-navigate-finish', evaluate)
 window.addEventListener('popstate', evaluate)
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return
+  visit = ''
+  evaluate()
+})
 document.addEventListener('play', event => {
   if (host && event.target instanceof HTMLVideoElement) event.target.pause()
 }, true)
